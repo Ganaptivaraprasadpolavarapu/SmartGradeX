@@ -1,0 +1,326 @@
+{% extends 'grading/base.html' %}
+
+{% block title %}Sign In - SmartGradeX{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="row justify-content-center align-items-center min-vh-100 py-5">
+        <div class="col-lg-10 col-xl-9">
+            <div class="row shadow-xl rounded-4 overflow-hidden bg-white">
+                <!-- Left Side - Branding -->
+                <div class="col-lg-6 d-none d-lg-flex auth-branding">
+                    <div class="d-flex flex-column justify-content-center align-items-center text-center p-5">
+                        <div class="auth-logo mb-4">
+                            <div class="logo-circle">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                        </div>
+                        <h2 class="mb-3 fw-bold" style="color: white !important;">Welcome Back to SmartGradeX</h2>
+                        <p class="mb-4 fs-5" style="color: rgba(255, 255, 255, 0.9) !important;">
+                            The AI-powered exam evaluation system that revolutionizes academic assessment.
+                        </p>
+                        <div class="auth-features">
+                            <div class="feature-item">
+                                <i class="fas fa-robot me-2" style="color: white !important;"></i>
+                                <span style="color: white !important;">AI-Powered Evaluation</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-clock me-2" style="color: white !important;"></i>
+                                <span style="color: white !important;">Save 90% Time</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-chart-line me-2" style="color: white !important;"></i>
+                                <span style="color: white !important;">Accurate Results</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side - Login Form -->
+                <div class="col-lg-6">
+                    <div class="auth-form-container p-5">
+                        <div class="text-center mb-4">
+                            <div class="d-lg-none mb-3">
+                                <div class="mobile-logo">
+                                    <i class="fas fa-graduation-cap text-primary"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-bold text-dark mb-2">Sign In</h3>
+                            <p class="text-muted">Access your SmartGradeX dashboard</p>
+                        </div>
+
+                        <form method="post" class="auth-form" novalidate>
+                            {% csrf_token %}
+                            {% if next %}
+                                <input type="hidden" name="next" value="{{ next }}">
+                            {% endif %}
+                            
+                            <div class="form-floating mb-3">
+                                {{ form.username }}
+                                <label for="{{ form.username.id_for_label }}">
+                                    <i class="fas fa-user me-2"></i>Username
+                                </label>
+                                {% if form.username.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.username.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                {{ form.password }}
+                                <label for="{{ form.password.id_for_label }}">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                {% if form.password.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.password.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        {{ form.remember_me }}
+                                        <label class="form-check-label text-muted" for="{{ form.remember_me.id_for_label }}">
+                                            Remember me
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <a href="{% url 'password_reset' %}" class="text-decoration-none text-primary fw-medium">
+                                        Forgot Password?
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid mb-4">
+                                <button type="submit" class="btn btn-gradient btn-lg py-3 fw-bold">
+                                    <i class="fas fa-sign-in-alt me-2"></i>
+                                    Sign In
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <div class="text-center">
+                            <div class="divider mb-4">
+                                <span class="divider-text text-muted">New to SmartGradeX?</span>
+                            </div>
+                            <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg px-4 py-2">
+                                <i class="fas fa-user-plus me-2"></i>
+                                Create Account
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-container {
+        background: transparent; /* controlled by global CSS */
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+
+    .auth-branding {
+        background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+        position: relative;
+        overflow: hidden;
+        color: white;
+    }
+
+    .logo-circle {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+        margin: 0 auto;
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .mobile-logo {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .text-white-75 {
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .auth-features {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        color: rgba(255, 255, 255, 0.95);
+        font-weight: 500;
+        padding: 0.6rem 1rem;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 25px;
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .auth-form-container {
+        background: white;
+        min-height: 600px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .form-floating > .form-control {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1.625rem 0.75rem 0.625rem 0.75rem !important;
+        height: calc(3.5rem + 2px);
+        font-size: 1rem;
+        background: white;
+        transition: all 0.3s ease;
+    }
+
+    .form-floating > .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+    }
+
+    .form-floating > label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 2;
+        padding: 1rem 0.75rem;
+        font-weight: 500;
+        color: #6c757d;
+        pointer-events: none;
+        transform-origin: 0 0;
+        transition: all 0.15s ease-in-out;
+        width: calc(100% - 20px);
+    }
+
+    /* Use only HTML placeholders, hide Bootstrap labels completely */
+    .form-floating > label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 2;
+        padding: 1rem 0.75rem;
+        font-weight: 500;
+        color: #6c757d;
+        pointer-events: none;
+        transform-origin: 0 0;
+        transition: opacity 0.15s ease-in-out;
+        width: calc(100% - 20px);
+        /* Always hide Bootstrap floating labels */
+        opacity: 0 !important;
+        visibility: hidden !important;
+    }
+
+    /* Always keep placeholders visible when field is empty */
+    .form-floating > .form-control::placeholder {
+        color: #6c757d !important;
+        opacity: 1 !important;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    .divider {
+        position: relative;
+        text-align: center;
+    }
+
+    .divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: #e9ecef;
+        z-index: 1;
+    }
+
+    .divider-text {
+        background: white;
+        padding: 0 1rem;
+        position: relative;
+        z-index: 2;
+        font-size: 0.9rem;
+    }
+
+    .btn-outline-primary {
+        border: 2px solid var(--primary-color);
+        color: var(--primary-color);
+        font-weight: 600;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-primary:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    @media (max-width: 991.98px) {
+        .auth-container {
+            padding: 1rem;
+        }
+        
+        .auth-form-container {
+            padding: 2rem !important;
+            min-height: auto;
+        }
+    }
+
+    .auth-form {
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.auth-form');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    form.addEventListener('submit', function(e) {
+        submitBtn.disabled = true;
+        const originalContent = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Signing In...';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends 'grading/base.html' %}
+
+{% block title %}Notifications - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center bg-white">
+                    <h4 class="mb-0">Notifications</h4>
+                    <div>
+                        <button id="markAllReadBtn" class="btn btn-outline-primary btn-sm">
+                            Mark All as Read
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if notifications %}
+                        <div class="list-group list-group-flush">
+                        {% for notification in notifications %}
+                            <div class="list-group-item notification-item {% if not notification.is_read %}unread{% endif %}"
+                                 data-notification-id="{{ notification.id }}">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <h6 class="mb-1">{{ notification.title }}</h6>
+                                            <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+                                        </div>
+                                        <p class="mb-1 text-muted">{{ notification.message }}</p>
+                                        {% if notification.data %}
+                                            <div class="notification-data mt-2">
+                                                {% for key, value in notification.data.items %}
+                                                    <small class="d-block text-muted">{{ key }}: {{ value }}</small>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="ms-3">
+                                        {% if not notification.is_read %}
+                                            <button class="btn btn-sm mark-read-btn" title="Mark as read">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        </div>
+                        
+                        {% if notifications.has_other_pages %}
+                            <div class="card-footer bg-white">
+                                <nav aria-label="Notification pagination">
+                                    <ul class="pagination justify-content-center mb-0">
+                                        {% if notifications.has_previous %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page={{ notifications.previous_page_number }}">&laquo;</a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">&laquo;</span>
+                                            </li>
+                                        {% endif %}
+                                        
+                                        {% for i in notifications.paginator.page_range %}
+                                            {% if notifications.number == i %}
+                                                <li class="page-item active">
+                                                    <span class="page-link">{{ i }}</span>
+                                                </li>
+                                            {% else %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                                                </li>
+                                            {% endif %}
+                                        {% endfor %}
+                                        
+                                        {% if notifications.has_next %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page={{ notifications.next_page_number }}">&raquo;</a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">&raquo;</span>
+                                            </li>
+                                        {% endif %}
+                                    </ul>
+                                </nav>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="p-4 text-center text-muted">
+                            <i class="fas fa-bell fa-3x mb-3"></i>
+                            <p>No notifications yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle marking individual notifications as read
+    document.querySelectorAll('.mark-read-btn').forEach(button => {
+        button.addEventListener('click', async function() {
+            const item = this.closest('.notification-item');
+            const notificationId = item.dataset.notificationId;
+            
+            try {
+                const response = await fetch(`/notifications/${notificationId}/mark-read/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    item.classList.remove('unread');
+                    button.remove();
+                    updateNotificationCount(data.unread_count);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+    });
+    
+    // Handle marking all notifications as read
+    document.getElementById('markAllReadBtn').addEventListener('click', async function() {
+        try {
+            const response = await fetch('/notifications/mark-all-read/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                document.querySelectorAll('.notification-item.unread').forEach(item => {
+                    item.classList.remove('unread');
+                    item.querySelector('.mark-read-btn')?.remove();
+                });
+                updateNotificationCount(0);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    });
+    
+    // Update notification count in navigation
+    function updateNotificationCount(count) {
+        const mobileCount = document.getElementById('mobileNotificationCount');
+        const desktopCount = document.getElementById('desktopNotificationCount');
+        
+        if (count > 0) {
+            mobileCount.textContent = count;
+            desktopCount.textContent = count;
+            mobileCount.style.display = 'flex';
+            desktopCount.style.display = 'flex';
+        } else {
+            mobileCount.style.display = 'none';
+            desktopCount.style.display = 'none';
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'grading/base.html' %}
+
+{% block title %}Notification Settings - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Notification Settings</h4>
+                </div>
+                <div class="card-body">
+                    <form id="notificationSettingsForm" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <div class="form-check form-switch">
+                                <input type="checkbox" class="form-check-input" id="emailNotifications" name="email_notifications"
+                                    {% if user.notification_settings.email_notifications %}checked{% endif %}>
+                                <label class="form-check-label" for="emailNotifications">Email Notifications</label>
+                            </div>
+                            <small class="text-muted">Receive notifications via email at {{ user.email }}</small>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check form-switch">
+                                <input type="checkbox" class="form-check-input" id="pushNotifications" name="push_notifications"
+                                    {% if user.notification_settings.push_notifications %}checked{% endif %}>
+                                <label class="form-check-label" for="pushNotifications">Push Notifications</label>
+                            </div>
+                            <small class="text-muted">Receive notifications in your browser or mobile device</small>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check form-switch">
+                                <input type="checkbox" class="form-check-input" id="smsNotifications" name="sms_notifications"
+                                    {% if user.notification_settings.sms_notifications %}checked{% endif %}>
+                                <label class="form-check-label" for="smsNotifications">SMS Notifications</label>
+                            </div>
+                            <div class="mt-2" id="phoneNumberContainer" {% if not user.notification_settings.sms_notifications %}style="display: none;"{% endif %}>
+                                <label for="phoneNumber" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phoneNumber" name="phone_number"
+                                    value="{{ user.notification_settings.phone_number|default:'' }}"
+                                    placeholder="Enter your phone number">
+                                <small class="text-muted">Include country code (e.g., +1 for US)</small>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="mb-3">
+                            <h5>Notification Types</h5>
+                            <p class="text-muted">You'll receive notifications for:</p>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check-circle text-success me-2"></i> Evaluation completion</li>
+                                <li><i class="fas fa-check-circle text-success me-2"></i> Result publication</li>
+                                <li><i class="fas fa-check-circle text-success me-2"></i> Progress updates</li>
+                                <li><i class="fas fa-check-circle text-success me-2"></i> System announcements</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Save Settings</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Browser Notification Permission</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="notificationPermissionStatus">
+                            <!-- Status will be populated by JavaScript -->
+                        </div>
+                        <button id="requestPermissionBtn" class="btn btn-outline-primary mt-2" style="display: none;">
+                            Enable Browser Notifications
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('notificationSettingsForm');
+    const smsNotifications = document.getElementById('smsNotifications');
+    const phoneNumberContainer = document.getElementById('phoneNumberContainer');
+    const permissionStatus = document.getElementById('notificationPermissionStatus');
+    const requestPermissionBtn = document.getElementById('requestPermissionBtn');
+    
+    // Toggle phone number input visibility
+    smsNotifications.addEventListener('change', function() {
+        phoneNumberContainer.style.display = this.checked ? 'block' : 'none';
+    });
+    
+    // Handle form submission
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        try {
+            const response = await fetch('/notifications/settings/', {
+                method: 'POST',
+                body: new FormData(form),
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                alert('Settings saved successfully!');
+            } else {
+                alert('Error saving settings. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error saving settings. Please try again.');
+        }
+    });
+    
+    // Check notification permission status
+    function updatePermissionStatus() {
+        if ('Notification' in window) {
+            let status = Notification.permission;
+            let message = '';
+            let btnDisplay = 'none';
+            
+            switch(status) {
+                case 'granted':
+                    message = '<i class="fas fa-check-circle text-success me-2"></i>Browser notifications are enabled';
+                    break;
+                case 'denied':
+                    message = '<i class="fas fa-times-circle text-danger me-2"></i>Browser notifications are blocked. Please enable them in your browser settings.';
+                    break;
+                default:
+                    message = '<i class="fas fa-info-circle text-info me-2"></i>Browser notifications are not enabled';
+                    btnDisplay = 'block';
+            }
+            
+            permissionStatus.innerHTML = message;
+            requestPermissionBtn.style.display = btnDisplay;
+        } else {
+            permissionStatus.innerHTML = '<i class="fas fa-exclamation-circle text-warning me-2"></i>Your browser does not support notifications';
+            requestPermissionBtn.style.display = 'none';
+        }
+    }
+    
+    // Request notification permission
+    requestPermissionBtn.addEventListener('click', function() {
+        Notification.requestPermission().then(function(permission) {
+            updatePermissionStatus();
+        });
+    });
+    
+    // Initial permission check
+    updatePermissionStatus();
+});
+</script>
+{% endblock %}

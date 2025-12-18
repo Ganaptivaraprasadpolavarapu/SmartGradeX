@@ -1,0 +1,162 @@
+{% extends 'grading/base.html' %}
+{% block title %}My Exams - SmartGradeX{% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); background-image: radial-gradient(circle at 25% 25%, rgba(99, 102, 241, 0.08) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(16, 185, 129, 0.08) 0%, transparent 50%);">
+<div class="container-fluid px-3 py-4">
+<div class="fade-in-up">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">My Previous Exams</h2>
+            <p class="text-muted mb-0">View and manage your exam history</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Exams List -->
+    {% if exams %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h4 class="mb-1 text-white">My Previous Exams</h4>
+                        <p class="mb-0 text-white-50">View and manage your exam history</p>
+                    </div>
+                    <div class="badge bg-light text-primary px-3 py-2 fs-6">
+                        {{ exams.count }} Total
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% for exam in exams %}
+                    <div class="exam-item border-bottom">
+                        <a href="{% url 'exam_router' exam.id %}" class="text-decoration-none">
+                            <div class="p-4 exam-card-hover">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <div class="d-flex align-items-start">
+                                            <div class="exam-type-indicator me-3">
+                                                {% if exam.exam_type == 'DESCRIPTIVE' %}
+                                                    <div class="p-3 rounded-3" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(79, 70, 229, 0.1)); border: 2px solid rgba(102, 126, 234, 0.2);">
+                                                        <i class="fas fa-edit" style="color: #667eea; font-size: 1.25rem;"></i>
+                                                    </div>
+                                                {% else %}
+                                                    <div class="p-3 rounded-3" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.1)); border: 2px solid rgba(16, 185, 129, 0.2);">
+                                                        <i class="fas fa-check-circle" style="color: #10b981; font-size: 1.25rem;"></i>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1 text-dark fw-bold">{{ exam.subject }}</h6>
+                                                <div class="exam-meta mb-2">
+                                                    <span class="badge {% if exam.exam_type == 'DESCRIPTIVE' %}bg-primary{% else %}bg-success{% endif %} me-2">
+                                                        {{ exam.get_exam_type_display }}
+                                                    </span>
+                                                    <small style="color: #6b7280;">
+                                                        <i class="fas fa-users me-1" style="color: #3b82f6;"></i>{{ exam.num_students }} students
+                                                    </small>
+                                                    <small class="mx-2" style="color: #d1d5db;">•</small>
+                                                    <small style="color: #6b7280;">
+                                                        <i class="fas fa-calendar me-1" style="color: #f59e0b;"></i>{{ exam.created_at|date:"M d, Y" }}
+                                                    </small>
+                                                    <small class="mx-2" style="color: #d1d5db;">•</small>
+                                                    <small style="color: #6b7280;">
+                                                        <i class="fas fa-trophy me-1" style="color: #10b981;"></i>{{ exam.total_marks }} marks
+                                                    </small>
+                                                </div>
+                                                <div class="exam-details">
+                                                    <small class="text-muted">
+                                                        Roll Numbers: {{ exam.roll_no_start }} - {{ exam.roll_no_end }}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        <div class="exam-status mb-2">
+                                            {% if exam.status == 'COMPLETED' %}
+                                                <span class="badge px-3 py-2" style="background: rgba(16, 185, 129, 0.1); color: #065f46; border: 1px solid rgba(16, 185, 129, 0.2);">
+                                                    <i class="fas fa-check-circle me-1" style="color: #10b981;"></i>Evaluated
+                                                </span>
+                                            {% else %}
+                                                <span class="badge px-3 py-2" style="background: rgba(245, 158, 11, 0.1); color: #92400e; border: 1px solid rgba(245, 158, 11, 0.2);">
+                                                    <i class="fas fa-clock me-1" style="color: #f59e0b;"></i>Pending
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="exam-actions">
+                                            {% if exam.status == 'COMPLETED' %}
+                                                <small style="color: #065f46; font-weight: 500;">
+                                                    <i class="fas fa-eye me-1" style="color: #10b981;"></i>View Results
+                                                </small>
+                                            {% else %}
+                                                <small style="color: #3730a3; font-weight: 500;">
+                                                    <i class="fas fa-play me-1" style="color: #667eea;"></i>Continue Setup
+                                                </small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-clipboard-list text-muted" style="font-size: 4rem;"></i>
+            </div>
+            <h4 class="text-muted mb-3">No Exams Created Yet</h4>
+            <p class="text-muted mb-4">Create your first exam to get started with AI-powered evaluation</p>
+            <a href="{% url 'create_exam' %}" class="btn" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; font-weight: 500; padding: 0.75rem 2rem;">
+                <i class="fas fa-plus me-2"></i>Create Your First Exam
+            </a>
+        </div>
+    {% endif %}
+</div>
+</div>
+</div>
+
+<style>
+.exam-card-hover {
+    transition: all 0.2s ease-in-out;
+    border-radius: 12px;
+}
+
+.exam-card-hover:hover {
+    background: rgba(255, 255, 255, 0.8) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.exam-item:last-child {
+    border-bottom: none !important;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,67 @@
+# Python
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyo
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Django
+*.db
+*.sqlite3
+db.sqlite3
+*.log
+local_settings.py
+
+# Environment variables - CRITICAL: Never commit!
+.env
+.env.local
+.env.production
+
+# Media files (user uploads - should not be in Git)
+media/
+!media/.gitkeep
+
+# Static files (generated, not source)
+staticfiles/
+!staticfiles/.gitkeep
+
+# Credentials
+gcp_credentials.json
+*.pem
+*.key
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Temporary files
+*.tmp
+*.bak
+*.origgcp_credentials.json 
+*. json 
+. env 
+__pycache__/ 
+*.pyc 
+db.sqlite3 

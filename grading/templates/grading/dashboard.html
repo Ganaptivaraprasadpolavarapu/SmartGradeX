@@ -1,0 +1,724 @@
+{% extends 'grading/base.html' %}
+{% block title %}Dashboard - SmartGradeX{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 bg-gradient-primary text-white overflow-hidden position-relative">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2 fw-bold">Welcome to SmartGradeX! 🎓</h2>
+                            <p class="mb-3 opacity-90">AI-powered exam evaluation system that makes grading faster and more accurate.</p>
+                            <div class="d-flex gap-2">
+                                <span class="badge bg-light text-primary px-3 py-2">
+                                    <i class="fas fa-robot me-1"></i> AI Powered
+                                </span>
+                                <span class="badge bg-light text-primary px-3 py-2">
+                                    <i class="fas fa-clock me-1"></i> Time Saving
+                                </span>
+                                <span class="badge bg-light text-primary px-3 py-2">
+                                    <i class="fas fa-chart-line me-1"></i> Accurate Results
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-end d-none d-md-block">
+                            <i class="fas fa-graduation-cap" style="font-size: 6rem; opacity: 0.2;"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="position-absolute top-0 end-0 p-3">
+                    <div class="bg-light bg-opacity-20 rounded-circle p-3">
+                        <i class="fas fa-sparkles text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-0 bg-success bg-opacity-10">
+                <div class="card-body text-center p-4">
+                    <div class="display-6 text-success mb-2">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <h5 class="card-title text-success mb-1">{{ exams.count }}</h5>
+                    <p class="card-text text-muted">Total Exams Created</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-0 bg-info bg-opacity-10">
+                <div class="card-body text-center p-4">
+                    <div class="display-6 text-info mb-2">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h5 class="card-title text-info mb-1">
+                        {{ total_students|default:0 }}
+                    </h5>
+                    <p class="card-text text-muted">Students Evaluated</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-0 bg-warning bg-opacity-10">
+                <div class="card-body text-center p-4">
+                    <div class="display-6 text-warning mb-2">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h5 class="card-title text-warning mb-1">{{ time_saved_percentage|default:"87" }}%</h5>
+                    <p class="card-text text-muted">Time Saved</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create New Exam Section -->
+    <div class="card mb-4 shadow-lg border-0">
+        <div class="card-header">
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-3">
+                        <i class="fas fa-plus text-primary fs-4"></i>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="mb-1 text-white">Create New Exam</h4>
+                    <p class="mb-0 text-white-50">Set up a new exam for AI-powered evaluation</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                <!-- Exam Type Selection -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-3">
+                        <i class="fas fa-list-check me-2 text-primary"></i>
+                        Select Exam Type
+                    </label>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="exam-type-card">
+                                <input class="form-check-input d-none" type="radio" name="exam_type" id="descriptiveRadio" value="DESCRIPTIVE" checked>
+                                <label class="form-check-label w-100" for="descriptiveRadio">
+                                    <div class="card h-100 border-2 border-primary exam-type-option">
+                                        <div class="card-body text-center p-4">
+                                            <div class="text-primary mb-3">
+                                                <i class="fas fa-edit" style="font-size: 2rem;"></i>
+                                            </div>
+                                            <h6 class="card-title mb-2">Descriptive Exam</h6>
+                                            <p class="card-text text-muted small">
+                                                For essay-type questions and detailed answers
+                                            </p>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="exam-type-card">
+                                <input class="form-check-input d-none" type="radio" name="exam_type" id="mcqRadio" value="MCQ">
+                                <label class="form-check-label w-100" for="mcqRadio">
+                                    <div class="card h-100 border-2 exam-type-option">
+                                        <div class="card-body text-center p-4">
+                                            <div class="text-secondary mb-3">
+                                                <i class="fas fa-check-circle" style="font-size: 2rem;"></i>
+                                            </div>
+                                            <h6 class="card-title mb-2">Multiple Choice</h6>
+                                            <p class="card-text text-muted small">
+                                                For objective questions with specific answers
+                                            </p>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Basic Exam Information -->
+                <div class="row g-4 mb-4">
+                    <div class="col-12">
+                        <div class="input-group-modern">
+                            <label for="subject" class="form-label">
+                                <i class="fas fa-book me-2 text-primary"></i>
+                                Subject / Topic
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="subject" name="subject" 
+                                   placeholder="e.g., Mathematics, Physics, Computer Science" required>
+                            <div class="invalid-feedback">Please enter a subject name.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="input-group-modern">
+                            <label for="num_students" class="form-label">
+                                <i class="fas fa-users me-2 text-primary"></i>
+                                Number of Students
+                            </label>
+                            <input type="number" class="form-control" id="num_students" name="num_students" 
+                                   min="1" placeholder="50" required>
+                            <div class="invalid-feedback">Please enter number of students.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="input-group-modern">
+                            <label for="roll_no_start" class="form-label">
+                                <i class="fas fa-hashtag me-2 text-primary"></i>
+                                Roll Number Start
+                            </label>
+                            <input type="number" class="form-control" id="roll_no_start" name="roll_no_start" 
+                                   placeholder="1001" required>
+                            <div class="invalid-feedback">Please enter starting roll number.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="input-group-modern">
+                            <label for="roll_no_end" class="form-label">
+                                <i class="fas fa-hashtag me-2 text-primary"></i>
+                                Roll Number End
+                            </label>
+                            <input type="number" class="form-control" id="roll_no_end" name="roll_no_end" 
+                                   placeholder="1050" required>
+                            <div class="invalid-feedback">Please enter ending roll number.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Descriptive Exam Fields -->
+                <div id="descriptiveFields" class="exam-details-section">
+                    <div class="section-header mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="section-icon me-3">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Descriptive Exam Configuration</h5>
+                                <p class="text-muted mb-0">Upload answer key and set marking scheme</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <div class="upload-zone" id="pdfUploadZone">
+                                <input type="file" class="form-control d-none" id="answer_key_pdf" 
+                                       name="answer_key_pdf" accept=".pdf">
+                                <label for="answer_key_pdf" class="upload-label w-100">
+                                    <div class="upload-content text-center p-5">
+                                        <div class="upload-icon mb-3">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                        </div>
+                                        <h6 class="upload-title mb-2">Upload Model Answer Key (PDF)</h6>
+                                        <p class="upload-subtitle text-muted mb-3">
+                                            Click to browse or drag and drop your PDF file
+                                        </p>
+                                        <div class="upload-requirements">
+                                            <small class="text-muted">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Ensure answers are clearly marked with question numbers
+                                            </small>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="descriptive_marking_scheme" class="form-label">
+                                <i class="fas fa-calculator me-2 text-primary"></i>
+                                Marking Scheme
+                            </label>
+                            <textarea class="form-control" id="descriptive_marking_scheme" 
+                                      name="descriptive_marking_scheme" rows="3" 
+                                      placeholder="Enter marking scheme: 1:7, 2:7, 3:4, 4:4"></textarea>
+                            <div class="form-text">
+                                <i class="fas fa-lightbulb me-1 text-warning"></i>
+                                Format: <strong>QuestionNumber:MaxMarks</strong> (separated by commas)
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="total_marks" class="form-label">
+                                <i class="fas fa-trophy me-2 text-primary"></i>
+                                Total Marks
+                            </label>
+                            <input type="number" class="form-control" id="total_marks" 
+                                   name="total_marks" step="0.5" readonly
+                                   placeholder="Auto-calculated from marking scheme">
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1 text-info"></i>
+                                This will be automatically calculated based on your marking scheme
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MCQ Exam Fields -->
+                <div id="mcqFields" class="exam-details-section" style="display: none;">
+                    <div class="section-header mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="section-icon me-3">
+                                <i class="fas fa-list-ol"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Multiple Choice Configuration</h5>
+                                <p class="text-muted mb-0">Set up answer key and scoring</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <label for="mcq_answer_key" class="form-label">
+                                <i class="fas fa-key me-2 text-primary"></i>
+                                Answer Key
+                            </label>
+                            <textarea class="form-control" id="mcq_answer_key" name="mcq_answer_key" 
+                                      rows="4" placeholder="Enter answer key: 1:A, 2:C, 3:B, 4:D, 5:A"></textarea>
+                            <div class="form-text">
+                                <i class="fas fa-lightbulb me-1 text-warning"></i>
+                                Format: <strong>QuestionNumber:CorrectOption</strong> (A, B, C, or D)
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="mcq_marks_per_question" class="form-label">
+                                <i class="fas fa-star me-2 text-primary"></i>
+                                Marks Per Correct Answer
+                            </label>
+                            <input type="number" class="form-control" id="mcq_marks_per_question" 
+                                   name="mcq_marks_per_question" value="1" step="0.5" min="0.5">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center mt-5">
+                    <button type="submit" class="btn btn-gradient btn-lg px-5 py-3">
+                        <i class="fas fa-rocket me-2"></i>
+                        Create Exam & Start Evaluation
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Previous Exams Section -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <div class="bg-info bg-opacity-10 p-3 rounded-3">
+                            <i class="fas fa-history text-info fs-4"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="mb-1 text-white">My Previous Exams</h4>
+                        <p class="mb-0 text-white-50">View and manage your exam history</p>
+                    </div>
+                </div>
+                <div class="badge bg-light text-primary px-3 py-2 fs-6">
+                    {{ exams.count }} Total
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% for exam in exams %}
+                <div class="exam-item border-bottom">
+                    <a href="{% url 'exam_router' exam.id %}" class="text-decoration-none">
+                        <div class="p-4 exam-card-hover">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-start">
+                                        <div class="exam-type-indicator me-3">
+                                            {% if exam.exam_type == 'DESCRIPTIVE' %}
+                                                <div class="bg-primary bg-opacity-10 p-2 rounded-3">
+                                                    <i class="fas fa-edit text-primary"></i>
+                                                </div>
+                                            {% else %}
+                                                <div class="bg-success bg-opacity-10 p-2 rounded-3">
+                                                    <i class="fas fa-check-circle text-success"></i>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1 text-dark fw-bold">{{ exam.subject }}</h6>
+                                            <div class="exam-meta mb-2">
+                                                <span class="badge {% if exam.exam_type == 'DESCRIPTIVE' %}bg-primary{% else %}bg-success{% endif %} me-2">
+                                                    {{ exam.get_exam_type_display }}
+                                                </span>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-users me-1"></i>{{ exam.num_students }} students
+                                                </small>
+                                                <small class="text-muted mx-2">•</small>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar me-1"></i>{{ exam.created_at|date:"M d, Y" }}
+                                                </small>
+                                            </div>
+                                            <div class="exam-status">
+                                                {% if exam.status == 'COMPLETED' %}
+                                                    <span class="badge bg-success bg-opacity-10 text-success">
+                                                        <i class="fas fa-check me-1"></i>Evaluated
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge bg-warning bg-opacity-10 text-warning">
+                                                        <i class="fas fa-clock me-1"></i>Pending
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <div class="exam-actions">
+                                        <button class="btn btn-outline-primary btn-sm px-3">
+                                            <i class="fas fa-arrow-right me-1"></i>
+                                            {% if exam.status == 'COMPLETED' %}
+                                                View Results
+                                            {% else %}
+                                                Continue
+                                            {% endif %}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {% empty %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-clipboard-list text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+                    </div>
+                    <h5 class="text-muted mb-2">No Exams Created Yet</h5>
+                    <p class="text-muted">Start by creating your first exam above!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
+    }
+
+    .exam-type-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .exam-type-option {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .exam-type-option:hover {
+        border-color: var(--primary-color) !important;
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+    }
+
+    input[name="exam_type"]:checked + label .exam-type-option {
+        border-color: var(--primary-color) !important;
+        background: rgba(99, 102, 241, 0.05);
+        box-shadow: var(--shadow-md);
+    }
+
+    .exam-details-section {
+        background: #f8f9fa;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .section-header .section-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .upload-zone {
+        border: 2px dashed #d1d5db;
+        border-radius: 16px;
+        background: #f9fafb;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    .upload-zone:hover {
+        border-color: var(--primary-color);
+        background: rgba(99, 102, 241, 0.02);
+    }
+
+    .upload-label {
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .upload-icon {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+    }
+
+    .upload-title {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+    }
+
+    .input-group-modern {
+        position: relative;
+    }
+
+    .input-group-modern .form-control {
+        border-radius: 12px;
+        border: 2px solid #e5e7eb;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .exam-item:last-child {
+        border-bottom: none !important;
+    }
+
+    .exam-card-hover {
+        transition: all 0.3s ease;
+        border-radius: 12px;
+    }
+
+    .exam-card-hover:hover {
+        background: rgba(99, 102, 241, 0.02);
+        transform: translateX(4px);
+    }
+
+    .exam-type-indicator {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .exam-meta .badge {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.65rem;
+    }
+
+    .exam-actions .btn {
+        border-radius: 25px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .exam-actions .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    @media (max-width: 768px) {
+        .exam-details-section {
+            padding: 1.5rem;
+        }
+        
+        .section-header {
+            text-align: center;
+        }
+        
+        .exam-card-hover:hover {
+            transform: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form elements
+    const descriptiveRadio = document.getElementById('descriptiveRadio');
+    const mcqRadio = document.getElementById('mcqRadio');
+    const descriptiveFields = document.getElementById('descriptiveFields');
+    const mcqFields = document.getElementById('mcqFields');
+    const pdfInput = document.getElementById('answer_key_pdf');
+    const descSchemeInput = document.getElementById('descriptive_marking_scheme');
+    const mcqKeyInput = document.getElementById('mcq_answer_key');
+    const mcqMarksInput = document.getElementById('mcq_marks_per_question');
+    const form = document.querySelector('form');
+
+    // Toggle exam type fields
+    function toggleFields() {
+        if (descriptiveRadio.checked) {
+            descriptiveFields.style.display = 'block';
+            mcqFields.style.display = 'none';
+            pdfInput.required = true;
+            descSchemeInput.required = true;
+            mcqKeyInput.required = false;
+            mcqMarksInput.required = false;
+        } else {
+            descriptiveFields.style.display = 'none';
+            mcqFields.style.display = 'block';
+            pdfInput.required = false;
+            descSchemeInput.required = false;
+            mcqKeyInput.required = true;
+            mcqMarksInput.required = true;
+        }
+    }
+
+    // Event listeners
+    descriptiveRadio.addEventListener('change', toggleFields);
+    mcqRadio.addEventListener('change', toggleFields);
+    
+    // Initialize
+    toggleFields();
+
+    // Auto-calculate total marks from marking scheme
+    const totalMarksInput = document.getElementById('total_marks');
+    
+    function calculateTotalMarks() {
+        const scheme = descSchemeInput.value.trim();
+        if (!scheme) {
+            totalMarksInput.value = '';
+            return;
+        }
+        
+        try {
+            let total = 0;
+            const pairs = scheme.split(',');
+            
+            for (let pair of pairs) {
+                const parts = pair.trim().split(':');
+                if (parts.length === 2) {
+                    const marks = parseFloat(parts[1].trim());
+                    if (!isNaN(marks)) {
+                        total += marks;
+                    }
+                }
+            }
+            
+            totalMarksInput.value = total > 0 ? total : '';
+        } catch (error) {
+            totalMarksInput.value = '';
+        }
+    }
+    
+    // Update total marks when marking scheme changes
+    descSchemeInput.addEventListener('input', calculateTotalMarks);
+    descSchemeInput.addEventListener('change', calculateTotalMarks);
+
+    // File upload enhancement
+    const uploadZone = document.getElementById('pdfUploadZone');
+    const fileInput = document.getElementById('answer_key_pdf');
+    
+    if (uploadZone && fileInput) {
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('border-primary');
+        });
+
+        uploadZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('border-primary');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('border-primary');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type === 'application/pdf') {
+                fileInput.files = files;
+                updateUploadDisplay(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                updateUploadDisplay(e.target.files[0]);
+            }
+        });
+    }
+
+    function updateUploadDisplay(file) {
+        const uploadContent = uploadZone.querySelector('.upload-content');
+        uploadContent.innerHTML = `
+            <div class="text-success">
+                <i class="fas fa-check-circle mb-3" style="font-size: 2.5rem;"></i>
+                <h6 class="text-success mb-2">${file.name}</h6>
+                <p class="text-muted mb-0">File uploaded successfully!</p>
+            </div>
+        `;
+    }
+
+    // Form validation and submission
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        if (form.checkValidity()) {
+            // Add loading state
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalContent = submitBtn.innerHTML;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Exam...';
+            
+            // Submit form after brief delay for UX
+            setTimeout(() => {
+                form.submit();
+            }, 500);
+        } else {
+            form.classList.add('was-validated');
+        }
+    });
+
+    // Auto-calculate roll number end
+    const numStudentsInput = document.getElementById('num_students');
+    const rollStartInput = document.getElementById('roll_no_start');
+    const rollEndInput = document.getElementById('roll_no_end');
+
+    function calculateRollEnd() {
+        const numStudents = parseInt(numStudentsInput.value) || 0;
+        const rollStart = parseInt(rollStartInput.value) || 0;
+        
+        if (numStudents > 0 && rollStart > 0) {
+            rollEndInput.value = rollStart + numStudents - 1;
+        }
+    }
+
+    numStudentsInput.addEventListener('input', calculateRollEnd);
+    rollStartInput.addEventListener('input', calculateRollEnd);
+
+    // Smooth animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('fade-in-up');
+            }
+        });
+    });
+
+    document.querySelectorAll('.card').forEach(card => {
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}

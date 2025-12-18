@@ -1,0 +1,333 @@
+{% extends 'grading/base.html' %}
+
+{% block title %}Create Account - SmartGradeX{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="row justify-content-center align-items-center min-vh-100 py-5">
+        <div class="col-lg-10 col-xl-9">
+            <div class="row shadow-xl rounded-4 overflow-hidden bg-white">
+                <!-- Left Side - Registration Form -->
+                <div class="col-lg-7">
+                    <div class="auth-form-container p-5">
+                        <div class="text-center mb-4">
+                            <div class="d-lg-none mb-3">
+                                <div class="mobile-logo">
+                                    <i class="fas fa-graduation-cap text-primary"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-bold text-dark mb-2">Create Account</h3>
+                            <p class="text-muted">Join SmartGradeX and revolutionize your grading process</p>
+                        </div>
+
+                        <form method="post" class="auth-form" novalidate>
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        {{ form.first_name }}
+                                        <label for="{{ form.first_name.id_for_label }}">
+                                            <i class="fas fa-user me-2"></i>First Name
+                                        </label>
+                                        {% if form.first_name.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.first_name.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        {{ form.last_name }}
+                                        <label for="{{ form.last_name.id_for_label }}">
+                                            <i class="fas fa-user me-2"></i>Last Name
+                                        </label>
+                                        {% if form.last_name.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.last_name.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                {{ form.username }}
+                                <label for="{{ form.username.id_for_label }}">
+                                    <i class="fas fa-at me-2"></i>Username
+                                </label>
+                                {% if form.username.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.username.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                {{ form.email }}
+                                <label for="{{ form.email.id_for_label }}">
+                                    <i class="fas fa-envelope me-2"></i>Email Address
+                                </label>
+                                {% if form.email.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.email.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                {{ form.password1 }}
+                                <label for="{{ form.password1.id_for_label }}">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                {% if form.password1.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.password1.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-floating mb-4">
+                                {{ form.password2 }}
+                                <label for="{{ form.password2.id_for_label }}">
+                                    <i class="fas fa-lock me-2"></i>Confirm Password
+                                </label>
+                                {% if form.password2.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.password2.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-grid mb-4">
+                                <button type="submit" class="btn btn-gradient btn-lg py-3 fw-bold">
+                                    <i class="fas fa-user-plus me-2"></i>
+                                    Create Account
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <div class="text-center">
+                            <div class="divider mb-4">
+                                <span class="divider-text text-muted">Already have an account?</span>
+                            </div>
+                            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg px-4 py-2">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Sign In
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side - Benefits -->
+                <div class="col-lg-5 d-none d-lg-flex register-benefits">
+                    <div class="d-flex flex-column justify-content-center align-items-center text-center p-5">
+                        <div class="benefits-icon mb-4">
+                            <i class="fas fa-magic"></i>
+                        </div>
+                        <h4 class="text-white mb-4 fw-bold">Why Choose SmartGradeX?</h4>
+                        
+                        <div class="benefits-list">
+                            <div class="benefit-item mb-3">
+                                <div class="benefit-icon">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">AI-Powered Evaluation</h6>
+                                    <small class="opacity-75">Advanced algorithms for accurate grading</small>
+                                </div>
+                            </div>
+                            
+                            <div class="benefit-item mb-3">
+                                <div class="benefit-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Save Time</h6>
+                                    <small class="opacity-75">Reduce grading time by up to 90%</small>
+                                </div>
+                            </div>
+                            
+                            <div class="benefit-item mb-3">
+                                <div class="benefit-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Detailed Analytics</h6>
+                                    <small class="opacity-75">Get insights into student performance</small>
+                                </div>
+                            </div>
+                            
+                            <div class="benefit-item">
+                                <div class="benefit-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Secure & Reliable</h6>
+                                    <small class="opacity-75">Your data is safe and protected</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-benefits {
+        background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+        position: relative;
+        overflow: hidden;
+    }
+
+    .benefits-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+        margin: 0 auto;
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .benefits-list {
+        width: 100%;
+        max-width: 300px;
+    }
+
+    .benefit-item {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        color: white;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 12px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .benefit-icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        flex-shrink: 0;
+    }
+
+    .benefit-item h6 {
+        font-weight: 600;
+        margin: 0;
+    }
+
+    /* Form floating label fixes */
+    .form-floating > .form-control {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1.625rem 0.75rem 0.625rem 0.75rem !important;
+        height: calc(3.5rem + 2px);
+        font-size: 1rem;
+        background: white;
+        transition: all 0.3s ease;
+    }
+
+    .form-floating > .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+    }
+
+    .form-floating > label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 2;
+        padding: 1rem 0.75rem;
+        font-weight: 500;
+        color: #6c757d;
+        pointer-events: none;
+        transform-origin: 0 0;
+        transition: all 0.15s ease-in-out;
+        width: calc(100% - 20px);
+    }
+
+    /* Use only HTML placeholders, hide Bootstrap labels completely */
+    .form-floating > label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 2;
+        padding: 1rem 0.75rem;
+        font-weight: 500;
+        color: #6c757d;
+        pointer-events: none;
+        transform-origin: 0 0;
+        transition: opacity 0.15s ease-in-out;
+        width: calc(100% - 20px);
+        /* Always hide Bootstrap floating labels */
+        opacity: 0 !important;
+        visibility: hidden !important;
+    }
+
+    /* Always keep placeholders visible when field is empty */
+    .form-floating > .form-control::placeholder {
+        color: #6c757d !important;
+        opacity: 1 !important;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 991.98px) {
+        .auth-form-container {
+            min-height: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.auth-form');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    form.addEventListener('submit', function(e) {
+        submitBtn.disabled = true;
+        const originalContent = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Account...';
+    });
+
+    // Password strength indicator
+    const password1 = document.getElementById('{{ form.password1.id_for_label }}');
+    if (password1) {
+        password1.addEventListener('input', function() {
+            // Simple password strength check
+            const strength = checkPasswordStrength(this.value);
+            // You can add visual feedback here
+        });
+    }
+
+    function checkPasswordStrength(password) {
+        let strength = 0;
+        if (password.length >= 8) strength++;
+        if (/[a-z]/.test(password)) strength++;
+        if (/[A-Z]/.test(password)) strength++;
+        if (/[0-9]/.test(password)) strength++;
+        if (/[^A-Za-z0-9]/.test(password)) strength++;
+        return strength;
+    }
+});
+</script>
+{% endblock %}
